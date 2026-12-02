@@ -56,6 +56,26 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .mhead .check{font-weight:700}
 .note{font-size:.8rem;color:var(--muted);margin:0}
+.deadline{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 14px;font-size:.9rem}
+.deadline b{font:700 1.4rem var(--display);color:var(--warn);font-variant-numeric:tabular-nums}
+.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:980px){.extras{grid-template-columns:minmax(0,1fr)}}
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.plan li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:.88rem;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.plan .yr{font:700 .8rem var(--display);color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.plan .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.labeljump{display:flex;align-items:center;gap:10px;font-size:.88rem}
+.lchip{font:700 1rem var(--display);color:#14211f;border-radius:3px;padding:4px 10px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:.88rem}
+.qverdict{font-size:.8rem;grid-column:1/-1;margin-top:-4px}
+.qverdict.good{color:var(--good)} .qverdict.warn{color:var(--warn)} .qverdict.bad{color:var(--bad)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps label{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;cursor:pointer}
+.steps input{accent-color:var(--accent);width:16px;height:16px;margin-top:3px;flex:none}
+.steps input:checked + span{color:var(--muted);text-decoration:line-through}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0}
+
 .lookup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.7fr) auto;gap:10px;align-items:end}
 @media (max-width:520px){.lookup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .btn{font:600 .9rem var(--body);padding:9px 16px;border:0;border-radius:6px;background:var(--accent);color:var(--surface);cursor:pointer;white-space:nowrap}
@@ -113,6 +133,7 @@ footer a,.panel a{color:var(--accent)}
     </div>
     <span class="example">Example home loaded. Change anything.</span>
   </header>
+  <div class="deadline" id="deadline"><b id="dlDays">29 days</b><span id="dlText">until ISDE heat pump subsidies drop and net metering for solar ends (1 January 2027). Buy a heat pump or triple glass by 31 December to keep the 2026 amount.</span></div>
 
   <div class="grid">
     <main class="panel" id="form">
@@ -249,6 +270,28 @@ footer a,.panel a{color:var(--accent)}
       </div>
     </aside>
   </div>
+
+  <section class="extras">
+    <div class="panel">
+      <h2>Your home plan</h2>
+      <p class="note">The best order for your upgrades: insulate first so a smaller heat pump is enough, then solar.</p>
+      <label class="f">Budget you can spend per year (€) <input type="number" id="budget" value="8000" step="500" min="500"></label>
+      <ol class="plan" id="plan"></ol>
+      <div class="labeljump" id="labeljump"></div>
+      <p class="note">A better energy label usually makes a home sell faster and for more. With a mortgage you can often borrow extra for energy upgrades (energiebespaarbudget); ask your mortgage advisor what applies to you.</p>
+    </div>
+    <div class="panel">
+      <h2>Check a quote</h2>
+      <p class="note">Got a price from an installer? Type it in to see how it compares with typical prices for your home.</p>
+      <div id="quotes" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+    <div class="panel">
+      <h2>Apply for ISDE</h2>
+      <div class="progress" aria-hidden="true"><i id="stepBar"></i></div>
+      <ul class="steps" id="steps"></ul>
+      <p class="note">Your ticks are saved in this browser only. Apply at <a href="https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren" target="_blank" rel="noopener">RVO</a> with DigiD.</p>
+    </div>
+  </section>
 
   <footer>
     <p><strong>Prototype.</strong> Results are estimates, not quotes or advice. Rules checked 2 December 2026. Prices, savings per m² and insulation ISDE amounts per m² for roof and floor are rough defaults and still need checking against the RVO meldcodelijsten.</p>
@@ -389,9 +432,9 @@ footer a,.panel a{color:var(--accent)}
 
     // Rows
     const groups = [];
-    if (ins.length) groups.push({name:"Insulation", price:insCost, sub:insIsde+gemAmt, save:insGas*pg, life:35, col:"--accent"});
-    if (hp) groups.push({name: hpType==="hybrid" ? "Hybrid heat pump" : "All-electric heat pump", price:hp.price, sub:hp.isde, save:hp.save, life: hpType==="hybrid"?15:18, col:"--warn"});
-    if (solar) groups.push({name:"Solar panels", price:solar.price, sub:0, save:solar.save, life:25, col:"--good"});
+    if (ins.length) groups.push({name:"Insulation", typical:insCost, price:insCost, sub:insIsde+gemAmt, save:insGas*pg, life:35, col:"--accent"});
+    if (hp) groups.push({typical: hpType==="hybrid" ? 4500 : 13000, name: hpType==="hybrid" ? "Hybrid heat pump" : "All-electric heat pump", price:hp.price, sub:hp.isde, save:hp.save, life: hpType==="hybrid"?15:18, col:"--warn"});
+    if (solar) groups.push({typical:solar.price, name:"Solar panels", price:solar.price, sub:0, save:solar.save, life:25, col:"--good"});
 
     const tb = $("rows"); tb.innerHTML = "";
     let T = {price:0, sub:0, save:0};
@@ -435,6 +478,7 @@ footer a,.panel a{color:var(--accent)}
     else { pill.className="pill bad"; pill.textContent="Not worth it on money alone"; $("headline").textContent = tPb===Infinity ? "Never pays back" : `Takes ${Math.round(tPb)} years to pay back`; }
     if (groups.length) $("subline").textContent = `Subsidies cover ${Math.round(100*T.sub/Math.max(T.price,1))}% of the ${eur(T.price)} price. Savings could be 25% higher or lower than shown, depending on how you live.`;
 
+    renderExtras(groups, {ins, hpType, solar});
     drawChart(tNet, T.save, g);
   }
 
@@ -511,6 +555,83 @@ footer a,.panel a{color:var(--accent)}
       st.textContent = "The address service could not be reached. In the Claude preview, outside connections are blocked; on the public site this works. You can fill in details by hand.";
     }finally{ btn.disabled = false; }
   });
+
+
+  // Deadline countdown
+  (function(){
+    const d = Math.ceil((new Date(2027,0,1) - new Date())/864e5);
+    if (d > 0){ $("dlDays").textContent = d + (d===1?" day":" days"); }
+    else { $("dlDays").textContent = "2027 rules"; $("dlText").textContent = "ISDE 2027 amounts apply and net metering has ended. Solar savings now come mostly from power you use yourself."; year = 2027; $("y2026").setAttribute("aria-pressed", false); $("y2027").setAttribute("aria-pressed", true); }
+  })();
+
+  // ISDE checklist (saved per browser)
+  const STEPS = [
+    "Check that your heat pump or insulation material is on the RVO meldcodelijst",
+    "Check if your gemeente subsidy must be requested before the work starts (Amsterdam asks for an energy advice first)",
+    "Have the work done by a company, not yourself",
+    "Take photos during installation (RVO asks for them for insulation)",
+    "Keep the invoice and proof of payment",
+    "Apply at RVO with DigiD within 24 months of installation",
+    "Track the decision and payout in Mijn RVO"
+  ];
+  let ticks = []; try { ticks = JSON.parse(localStorage.getItem("worthit-steps")||"[]"); } catch(e){}
+  const stepsEl = $("steps");
+  STEPS.forEach((t,i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<label><input type="checkbox" id="step${i}" ${ticks[i]?"checked":""}><span>${t}</span></label>`;
+    stepsEl.appendChild(li);
+  });
+  function stepProgress(){
+    ticks = STEPS.map((_,i)=>$("step"+i).checked);
+    $("stepBar").style.width = Math.round(100*ticks.filter(Boolean).length/STEPS.length)+"%";
+    try { localStorage.setItem("worthit-steps", JSON.stringify(ticks)); } catch(e){}
+  }
+  stepsEl.addEventListener("change", stepProgress); stepProgress();
+  $("budget").addEventListener("input", calc);
+
+  // Home plan, label jump and quote check
+  const LSTEP = {roof:1, floor:0.5, cavity:1, hrpp:0.5, triple:1, hybrid:1, full:2, solar:1};
+  const quoteVals = {};
+  function renderExtras(groups, ctx){
+    const plan = $("plan"); plan.innerHTML = "";
+    const budget = Math.max(500, num("budget"));
+    let yearIdx = 1, left = budget;
+    groups.forEach(gr => {
+      let need = gr.net, start = yearIdx;
+      while (need > left + 1e-6){ need -= left; yearIdx++; left = budget; }
+      left -= need;
+      const when = start===yearIdx ? `Year ${start}` : `Year ${start} to ${yearIdx}`;
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="yr">${when}</span><span>${gr.name}</span><span class="amt">${eur(gr.net)}</span>`;
+      plan.appendChild(li);
+      if (left <= 0){ yearIdx++; left = budget; }
+    });
+    if (!groups.length) plan.innerHTML = `<li><span></span><span class="note">Pick upgrades above to build your plan.</span><span></span></li>`;
+
+    let steps = ctx.ins.reduce((a,i)=>a+(LSTEP[i.k]||0),0) + (ctx.hpType!=="none"?LSTEP[ctx.hpType]:0) + (ctx.solar?LSTEP.solar:0);
+    const from = LABELS.indexOf(label), to = Math.max(0, from - Math.floor(steps));
+    $("labeljump").innerHTML = groups.length ? `<span class="lchip" style="background:var(${LCOL[label]})">${label}</span><span>to about</span><span class="lchip" style="background:var(${LCOL[LABELS[to]]})">${LABELS[to]}</span><span class="note">rough estimate</span>` : "";
+
+    const q = $("quotes");
+    q.innerHTML = groups.length ? "" : `<p class="note">Pick upgrades above first.</p>`;
+    groups.forEach((gr,i) => {
+      const key = gr.name;
+      const fair = gr.typical, lo = fair*0.8, hi = fair*1.25;
+      const wrap = document.createElement("div"); wrap.className = "qrow";
+      wrap.innerHTML = `<label for="q${i}">${gr.name}<br><span class="note">Typical: ${eur(lo)} to ${eur(hi)}</span></label><input type="number" id="q${i}" placeholder="Quote €" min="0" step="100" value="${quoteVals[key]||""}"><span class="qverdict" id="qv${i}"></span>`;
+      q.appendChild(wrap);
+      const inp = wrap.querySelector("input"), v = wrap.querySelector(".qverdict");
+      const judge = () => {
+        const x = parseFloat(inp.value); quoteVals[key] = inp.value;
+        if (!x){ v.textContent = ""; v.className = "qverdict"; return; }
+        if (x < lo*0.85){ v.className="qverdict warn"; v.textContent = "Very low. Check what is left out, such as scaffolding, removal or VAT."; }
+        else if (x <= hi){ v.className="qverdict good"; v.textContent = `Fair. After ${eur(gr.sub)} in subsidies you would pay ${eur(Math.max(0,x-gr.sub))}.`; }
+        else if (x <= hi*1.3){ v.className="qverdict warn"; v.textContent = `${Math.round(100*(x/fair-1))}% above typical. Ask a second installer for a quote.`; }
+        else { v.className="qverdict bad"; v.textContent = `${Math.round(100*(x/fair-1))}% above typical. Get at least two more quotes.`; }
+      };
+      inp.addEventListener("input", judge); judge();
+    });
+  }
 
   calc();
 })();

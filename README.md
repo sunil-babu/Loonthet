@@ -11,6 +11,10 @@ The energy label and gas use are estimated from the build year. WOZ value and th
 
 ## What it covers
 
+- Countdown to the 1 January 2027 ISDE and net metering changes
+- A home plan that orders upgrades by year within a budget, with a rough label jump
+- A quote check against typical prices
+- An ISDE application checklist saved in the browser
 - National ISDE subsidy rules for purchases in 2026 and in 2027
 - Gemeente insulation subsidies for Amsterdam, Utrecht and Haarlemmermeer
 - Solar returns after net metering ends on 1 January 2027
