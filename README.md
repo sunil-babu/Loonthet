@@ -1,6 +1,6 @@
-# Worthit
+# LoontHet
 
-Worthit shows Dutch homeowners what an upgrade really costs after subsidies, and how many years it takes to earn back. It covers insulation, glazing, heat pumps and solar panels.
+LoontHet ("is it worth it?") shows Dutch homeowners what an upgrade really costs after subsidies, and how many years it takes to earn back. It covers insulation, glazing, heat pumps and solar panels.
 
 It is one static page (`index.html`) with no build step and no server. The address lookup calls two free public services straight from the browser:
 
@@ -11,6 +11,7 @@ The energy label and gas use are estimated from the build year. WOZ value and th
 
 ## What it covers
 
+- Dutch (default) and English, with a language switch
 - Countdown to the 1 January 2027 ISDE and net metering changes
 - A home plan that orders upgrades by year within a budget, with a rough label jump
 - A quote check against typical prices
@@ -29,7 +30,7 @@ Any static host works. Pick one.
 
 1. Make this repository public (Settings, General, Danger Zone, Change visibility). Pages on private repositories needs a paid GitHub plan.
 2. Go to Settings, Pages, and set Source to **GitHub Actions**.
-3. Push to `main`, or run the "Deploy to GitHub Pages" workflow by hand. The site appears at `https://<your-username>.github.io/worthit/`.
+3. Push to `main`, or run the "Deploy to GitHub Pages" workflow by hand. The site appears at `https://<your-username>.github.io/loonthet/`.
 
 **Netlify or Cloudflare Pages** (works with a private repository)
 
