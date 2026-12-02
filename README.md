@@ -22,20 +22,26 @@ The energy label and gas use are estimated from the build year. WOZ value and th
 
 Rules were checked on 2 December 2026. Prices, gas saved per m² and the ISDE rates for roof and floor insulation are rough defaults and still need checking.
 
-## Deploy for free
+## Deploy for free (Cloudflare Pages)
 
-Any static host works. Pick one.
+The site is hosted on Cloudflare Pages straight from this private repository. Every push to `main` goes live automatically, and pull requests get their own preview link.
 
-**GitHub Pages**
+One-time setup:
 
-1. Make this repository public (Settings, General, Danger Zone, Change visibility). Pages on private repositories needs a paid GitHub plan.
-2. Go to Settings, Pages, and set Source to **GitHub Actions**.
-3. Push to `main`, or run the "Deploy to GitHub Pages" workflow by hand. The site appears at `https://<your-username>.github.io/loonthet/`.
+1. Sign up at https://dash.cloudflare.com/sign-up (free plan).
+2. Go to **Workers & Pages**, then **Create**, then the **Pages** tab, then **Connect to Git**.
+3. Connect GitHub and allow access to `sunil-babu/Loonthet` only.
+4. Pick the repository and use these settings:
+   - Project name: `loonthet` (the site becomes `https://loonthet.pages.dev`)
+   - Production branch: `main`
+   - Framework preset: None
+   - Build command: leave empty
+   - Build output directory: `/`
+5. Click **Save and Deploy**.
 
-**Netlify or Cloudflare Pages** (works with a private repository)
+A custom domain such as loonthet.nl can be added later under the project's **Custom domains** tab.
 
-1. Sign in with GitHub and import this repository.
-2. Leave the build command empty and set the publish directory to `/`.
+`_headers` sets basic security headers and caching for Cloudflare.
 
 ## Run locally
 
